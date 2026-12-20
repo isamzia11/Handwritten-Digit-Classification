@@ -1,0 +1,47 @@
+# Smoke test: runs the real training pipeline for 2 epochs on CPU.
+# It writes into ci_run/ so the real model and outputs are never overwritten.
+# The full 30-epoch training and learning-rate experiments run locally or in Colab.
+name: Training Smoke Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  training-check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt
+
+      # Train for only 2 epochs, then evaluate and predict with that model
+      - name: Run short training
+        run: |
+          python main.py all --epochs 2 --output-root ci_run
+          python main.py predict --output-root ci_run
+
+      # Make sure the expected files were created and metrics were recorded
+      - name: Verify outputs
+        run: |
+          test -f ci_run/models/digit_classifier.pth
+          test -f ci_run/outputs/curves.png
+          test -f ci_run/outputs/training_history.csv
+          # header line + one line per epoch = 3 lines
+          test "$(wc -l < ci_run/outputs/training_history.csv)" -eq 3
+          cat ci_run/outputs/training_history.csv
+          echo "Training smoke test passed."
