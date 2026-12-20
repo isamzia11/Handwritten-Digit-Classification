@@ -1,3 +1,5 @@
+#Name : Isam Zia
+#Roll no : TRN-2026-000346
 """Tests for the training loop in src/train.py.
 
 These use a small slice of data and 1-2 epochs so they finish in seconds.

@@ -1,3 +1,5 @@
+#Name : Isam Zia
+#Roll no : TRN-2026-000346
 """Tests for the network in src/model.py."""
 
 import torch
