@@ -1,0 +1,4 @@
+learning_rate,final_train_loss,final_val_loss,val_accuracy
+0.1,0.2941,0.4584,0.9444
+0.001,0.0531,0.0984,0.9722
+1e-05,2.1725,2.1704,0.4639

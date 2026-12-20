@@ -1,0 +1,124 @@
+HANDWRITTEN DIGIT CLASSIFICATION - ASSIGNMENT ANSWERS
+=====================================================
+
+All experimental numbers below come from actual runs of this project
+(python main.py experiments, then python main.py evaluate) on CPU with
+random seed 42. Nothing was estimated or typed in by hand.
+
+
+A1: HAND CALCULATION (one step of gradient descent)
+---------------------------------------------------
+
+Model:          y_hat = w * x
+Loss:           L = (y_hat - y)^2          (squared error)
+Given:          x = 2, y = 3, w = 0.5, learning rate = 0.1
+
+Step 1 - Initial prediction
+    y_hat = w * x = 0.5 * 2 = 1.0
+
+Step 2 - Initial loss
+    L = (y_hat - y)^2 = (1.0 - 3)^2 = (-2)^2 = 4.0
+
+Step 3 - Gradient of the loss with respect to w
+    dL/dw = 2 * (y_hat - y) * x          (chain rule)
+          = 2 * (1.0 - 3) * 2
+          = 2 * (-2) * 2
+          = -8.0
+    The gradient is negative, so increasing w will decrease the loss.
+
+Step 4 - Updated weight
+    w_new = w - learning_rate * dL/dw
+          = 0.5 - 0.1 * (-8.0)
+          = 0.5 + 0.8
+          = 1.3
+
+Step 5 - New prediction and loss
+    y_hat_new = 1.3 * 2 = 2.6
+    L_new     = (2.6 - 3)^2 = (-0.4)^2 = 0.16
+
+    The loss dropped from 4.0 to 0.16 after a single update.
+
+
+A2: TRAINING RESULTS
+--------------------
+
+Configuration: 64 -> 128 (ReLU) -> 10, Adam, learning rate 0.001,
+30 epochs, batch size 32, 1,437 training / 360 validation samples.
+
+Baseline accuracy:           0.100
+    (always predicting the most frequent training label, digit 1)
+
+Final validation accuracy:   0.972   (350 of 360 correct, 10 wrong)
+Final training loss:         0.053
+Final validation loss:       0.098
+
+The network beats the baseline by about 87 percentage points, which shows
+it learned real patterns from the pixels instead of guessing one class.
+
+optimizer.zero_grad()
+    Sets the stored gradient of every weight back to zero. PyTorch adds
+    (accumulates) new gradients onto old ones by default, so without this
+    call each update would use the sum of the gradients from all previous
+    batches instead of only the current batch.
+
+loss.backward()
+    Runs backpropagation. Starting from the loss, it applies the chain rule
+    backwards through the network and computes dLoss/dParameter for every
+    weight and bias. The results are stored in each parameter's .grad field.
+
+optimizer.step()
+    Uses the gradients in .grad to update every weight and bias. For plain
+    gradient descent this is w = w - lr * gradient (as in A1). Adam does the
+    same idea but adapts the step size per parameter using running averages
+    of past gradients.
+
+
+A3: LEARNING RATE EXPERIMENTS
+-----------------------------
+
+Same data split, same architecture, same initial weights (seed reset before
+each model is created), same batch size (32) and epochs (30). Only the
+learning rate changes.
+
+| Learning Rate | Final Train Loss | Final Validation Loss | Validation Accuracy |
+|---------------|------------------|-----------------------|---------------------|
+| 0.1           | 0.2941           | 0.4584                | 0.9444              |
+| 0.001         | 0.0531           | 0.0984                | 0.9722              |
+| 0.00001       | 2.1725           | 2.1704                | 0.4639              |
+
+Best learning rate: 0.001.
+
+- 0.1 is too large. It reaches high accuracy after only 2 epochs, but the
+  steps overshoot the minimum, so the training and validation losses jump up
+  and down from epoch to epoch and it finishes with higher loss and lower
+  accuracy than 0.001 (unstable convergence).
+- 0.001 is a good balance: the loss falls quickly in the first 5 epochs and
+  then keeps decreasing smoothly, giving the lowest losses and best accuracy.
+- 0.00001 is too small. Every update barely changes the weights, so after
+  30 epochs the loss has only moved from about 2.30 to 2.17 and accuracy is
+  46%. It would need many more epochs to converge.
+
+See outputs/experiments/learning_rate_comparison.png for the curves.
+
+
+BONUS: SMALLER NEURAL NETWORK (8 hidden neurons)
+------------------------------------------------
+
+Same training setup as A2 (learning rate 0.001, 30 epochs, same seed).
+
+| Hidden Neurons | Trainable Parameters | Final Train Loss | Final Val Loss | Validation Accuracy |
+|----------------|----------------------|------------------|----------------|---------------------|
+| 128            | 9,610                | 0.0531           | 0.0984         | 0.9722              |
+| 8              | 610                  | 0.7456           | 0.7424         | 0.7833              |
+
+Parameters: (64*128 + 128) + (128*10 + 10) = 9,610
+            (64*8   + 8  ) + (8*10   + 10) = 610
+
+The 8-neuron model has about 16 times fewer parameters and reaches 78.3%
+validation accuracy instead of 97.2%. Its training loss is as high as its
+validation loss, so the problem is not overfitting: the model is too small
+to represent the differences between the ten digits (underfitting). Model
+capacity, roughly the number of trainable parameters, limits how complex a
+function the network can learn. Squeezing 64 pixels through only 8 hidden
+values throws away information the output layer needs, so classification
+accuracy drops.
