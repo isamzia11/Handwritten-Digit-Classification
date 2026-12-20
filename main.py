@@ -1,3 +1,5 @@
+#Name : Isam Zia
+#Roll no : TRN-2026-000346
 """Command-line entry point for the handwritten digit classifier.
 
 Usage:

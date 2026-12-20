@@ -1,3 +1,5 @@
+#Name : Isam Zia
+#Roll no : TRN-2026-000346
 """The neural network and helpers to save and load it.
 
 Architecture: 64 inputs -> 128 hidden neurons (ReLU) -> 10 outputs.
